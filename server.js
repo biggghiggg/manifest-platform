@@ -3874,7 +3874,7 @@ app.get('/api/print/bol/:id', function(req, res) {
 
   // Bottom signature area — auto-populate
   place('bottomShipper', bol.fromShipper || '');
-  place('bottomCarrier', 'Independence Environmental Services');
+  place('bottomCarrier', bol.blankBottomCarrier ? '' : 'Independence Environmental Services');
 
   // Build HTML
   var html = '<!DOCTYPE html><html><head><title>Print BOL</title><style>';

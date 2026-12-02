@@ -3956,7 +3956,7 @@
 
       var emptyBol={
         date:'',dateISO:'',pageNum:'1',pageOf:'1',
-        carrierName:'Independence Environmental Services, LLC',scac:'',
+        carrierName:'Independence Environmental Services, LLC',scac:'',blankBottomCarrier:false,
         toConsignee:'',toStreet:'',toCity:'',toState:'',toZip:'',
         fromShipper:'',fromStreet:'',fromCity:'',fromState:'',fromZip:'',
         emergencyPhone:'',bolNumber:'',
@@ -4173,7 +4173,11 @@
             ),
             React.createElement('div',{style:{flex:1}},
               React.createElement('label',{style:{fontSize:11,fontWeight:600}},'Name of Carrier'),
-              React.createElement('input',{value:form.carrierName,onChange:function(e){updateField('carrierName',e.target.value)},style:{width:'100%',padding:'4px 6px',border:'1px solid #ddd',borderRadius:4,fontSize:12}})
+              React.createElement('input',{value:form.carrierName,onChange:function(e){updateField('carrierName',e.target.value)},style:{width:'100%',padding:'4px 6px',border:'1px solid #ddd',borderRadius:4,fontSize:12}}),
+              React.createElement('label',{style:{fontSize:11,fontWeight:600,display:'flex',alignItems:'center',gap:5,marginTop:4,cursor:'pointer',color:'#92400e'}},
+                React.createElement('input',{type:'checkbox',checked:!!form.blankBottomCarrier,onChange:function(e){updateField('blankBottomCarrier',e.target.checked)},style:{width:'auto',margin:0}}),
+                'Leave CARRIER line at bottom of printed page blank'
+              )
             ),
             React.createElement('div',{style:{flex:'0 0 80px'}},
               React.createElement('label',{style:{fontSize:11,fontWeight:600}},'SCAC'),
