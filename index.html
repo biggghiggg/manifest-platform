@@ -127,7 +127,11 @@
       // For main/nonhaz manifests, also send continuation (22A) per-field offsets
       if (formType === 'main' || formType === 'nonhaz') {
         var contStored = {};
-        try { contStored = JSON.parse(localStorage.getItem('ies_myPrinter_cont') || '{}'); } catch(e2) {}
+        var contKey = (formType === 'nonhaz') ? 'ies_myPrinter_nonhazcont' : 'ies_myPrinter_cont';
+        try { contStored = JSON.parse(localStorage.getItem(contKey) || '{}'); } catch(e2) {}
+        if (formType === 'nonhaz' && !contStored.fields && !contStored.colShift && !contStored.rowShift) {
+          try { contStored = JSON.parse(localStorage.getItem('ies_myPrinter_cont') || '{}'); } catch(e3) {}
+        }
         var contAddCol = contStored.colShift || 0;
         var contAddRow = contStored.rowShift || 0;
         if (contAddCol !== 0 || contAddRow !== 0) {
@@ -4865,6 +4869,7 @@
           ]
         }
       };
+      FORM_CONFIGS.nonhazcont={storageKey:'ies_myPrinter_nonhazcont',fieldLabels:FORM_CONFIGS.cont.fieldLabels,groups:FORM_CONFIGS.cont.groups};
       var cfg=FORM_CONFIGS[subTab]||FORM_CONFIGS.main;
       return React.createElement('div',{className:'card',style:{maxWidth:800}},
         React.createElement('h2',{style:{fontSize:22,fontWeight:700,marginBottom:4}},'My Printer Offset'),
@@ -4879,8 +4884,8 @@
           topStatus?React.createElement('span',{style:{color:'#059669',fontSize:13,marginLeft:8}},topStatus):null
         ),
         React.createElement('div',{style:{display:'flex',gap:0,marginBottom:16,borderBottom:'2px solid #eee',flexWrap:'wrap'}},
-          ['main','cont','label','bol','nonhaz'].map(function(key){
-            var labels={main:'Main Form',cont:'Continuation (22A)',label:'Labels',bol:'BOL',nonhaz:'Non-Haz'};
+          ['main','cont','label','bol','nonhaz','nonhazcont'].map(function(key){
+            var labels={main:'Main Form',cont:'Continuation (22A)',label:'Labels',bol:'BOL',nonhaz:'Non-Haz',nonhazcont:'Non-Haz Cont. (22A)'};
             return React.createElement('button',{key:key,onClick:function(){setSubTab(key)},style:{padding:'10px 16px',border:'none',background:'transparent',cursor:'pointer',fontSize:14,fontWeight:subTab===key?700:400,color:subTab===key?'#059669':'#999',borderBottom:subTab===key?'3px solid #059669':'none',marginBottom:-2}},labels[key]);
           })
         ),
