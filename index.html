@@ -3235,7 +3235,8 @@
       );
     }
 
-    function Alignment22AEditor(){
+    function Alignment22AEditor(props){
+      var EP22=(props&&props.endpoint)||'/api/alignment22a';var TITLE22=(props&&props.title)||'Continuation Page (8700-22A) Alignment';
       var s1=useState({});var alignData=s1[0];var setAlignData=s1[1];
       var s2=useState(null);var selected=s2[0];var setSelected=s2[1];
       var s3=useState('');var status=s3[0];var setStatus=s3[1];
@@ -3263,11 +3264,11 @@
       // Waste column fields use col + rowOffset instead of row + col
       var WASTE_COL_FIELDS = {wasteDesc:true,wasteHm:true,wasteContainerNum:true,wasteContainerType:true,wasteQty:true,wasteUom:true,wasteWc1:true,wasteWc2:true,wasteWc3:true};
 
-      useEffect(function(){api.get('/api/alignment22a').then(function(d){if(d.fields)setAlignData(d.fields);if(typeof d.colShift==='number')setColShift22(d.colShift);if(typeof d.rowShift==='number')setRowShift22(d.rowShift);if(d.hasPrevious)setHasPrevious(true)})},[]);
-      function handleSave(){api.put('/api/alignment22a',{fields:alignData,colShift:colShift22,rowShift:rowShift22}).then(function(r){if(r&&r.ok){setHasPrevious(true);setStatus('Saved!');setTimeout(function(){setStatus('')},3000)}else{setStatus('ERROR: Save failed!')}})}
-      function handleUndo(){api.post('/api/alignment22a/undo').then(function(d){if(d.fields)setAlignData(d.fields);if(typeof d.colShift==='number')setColShift22(d.colShift);if(typeof d.rowShift==='number')setRowShift22(d.rowShift);setStatus('Restored previous settings');setTimeout(function(){setStatus('')},2000)})}
-      function handleReset(){api.post('/api/alignment22a/reset').then(function(){setAlignData({});setColShift22(0);setRowShift22(0);setStatus('Reset to defaults');setTimeout(function(){setStatus('')},2000)})}
-      function handleBakeDefaults(){if(!confirm('This will save your current 22A alignment positions as the new defaults. Reset will go back to these positions instead of the original ones. Continue?'))return;api.post('/api/alignment22a/bake-defaults').then(function(r){if(r&&r.ok){setStatus('Current 22A settings saved as new defaults!');api.get('/api/alignment22a').then(function(d){if(d.fields)setAlignData(d.fields)})}else{setStatus('ERROR: Failed to save defaults')}setTimeout(function(){setStatus('')},3000)})}
+      useEffect(function(){api.get(EP22).then(function(d){if(d.fields)setAlignData(d.fields);if(typeof d.colShift==='number')setColShift22(d.colShift);if(typeof d.rowShift==='number')setRowShift22(d.rowShift);if(d.hasPrevious)setHasPrevious(true)})},[]);
+      function handleSave(){api.put(EP22,{fields:alignData,colShift:colShift22,rowShift:rowShift22}).then(function(r){if(r&&r.ok){setHasPrevious(true);setStatus('Saved!');setTimeout(function(){setStatus('')},3000)}else{setStatus('ERROR: Save failed!')}})}
+      function handleUndo(){api.post(EP22+'/undo').then(function(d){if(d.fields)setAlignData(d.fields);if(typeof d.colShift==='number')setColShift22(d.colShift);if(typeof d.rowShift==='number')setRowShift22(d.rowShift);setStatus('Restored previous settings');setTimeout(function(){setStatus('')},2000)})}
+      function handleReset(){api.post(EP22+'/reset').then(function(){setAlignData({});setColShift22(0);setRowShift22(0);setStatus('Reset to defaults');setTimeout(function(){setStatus('')},2000)})}
+      function handleBakeDefaults(){if(!confirm('This will save your current 22A alignment positions as the new defaults. Reset will go back to these positions instead of the original ones. Continue?'))return;api.post(EP22+'/bake-defaults').then(function(r){if(r&&r.ok){setStatus('Current 22A settings saved as new defaults!');api.get(EP22).then(function(d){if(d.fields)setAlignData(d.fields)})}else{setStatus('ERROR: Failed to save defaults')}setTimeout(function(){setStatus('')},3000)})}
       function updateField(fk,dim,val){
         var v=parseFloat(val);if(isNaN(v))return;
         if(dim==='rowOffset'){if(v>=-20&&v<=20){var nd=Object.assign({},alignData);nd[fk]=Object.assign({},alignData[fk]||{col:1,rowOffset:0});nd[fk][dim]=v;setAlignData(nd)}}
@@ -3295,7 +3296,7 @@
       ];
 
       return React.createElement('div',null,
-        React.createElement('h2',{style:{fontSize:22,fontWeight:700,marginBottom:8}},'Continuation Page (8700-22A) Alignment'),
+        React.createElement('h2',{style:{fontSize:22,fontWeight:700,marginBottom:8}},TITLE22),
         React.createElement('p',{style:{color:'#666',marginBottom:16}},'Adjust field positions on the 8700-22A continuation page. Use Up/Down to move text up and down, Left/Right to move left and right. Save when done, then print a test.'),
         React.createElement('div',{className:'card',style:{marginBottom:16,padding:16,background:'#fffbeb',border:'1px solid #f59e0b'}},
           React.createElement('div',{style:{marginBottom:8}},
@@ -4909,6 +4910,9 @@
           React.createElement('button',{onClick:function(){setTab('nonhaz')},style:{padding:'12px 20px',border:'none',background:'transparent',cursor:'pointer',fontSize:15,fontWeight:tab==='nonhaz'?700:400,color:tab==='nonhaz'?'#e94560':'#999',borderBottom:tab==='nonhaz'?'3px solid #e94560':'none',marginBottom:-2}},
             'Non-Haz Manifest'
           ),
+          React.createElement('button',{onClick:function(){setTab('nonhaz22a')},style:{padding:'12px 20px',border:'none',background:'transparent',cursor:'pointer',fontSize:15,fontWeight:tab==='nonhaz22a'?700:400,color:tab==='nonhaz22a'?'#e94560':'#999',borderBottom:tab==='nonhaz22a'?'3px solid #e94560':'none',marginBottom:-2}},
+            'Non-Haz Continuation'
+          ),
           React.createElement('button',{onClick:function(){setTab('myprinter')},style:{padding:'12px 20px',border:'none',background:'transparent',cursor:'pointer',fontSize:15,fontWeight:tab==='myprinter'?700:400,color:tab==='myprinter'?'#059669':'#999',borderBottom:tab==='myprinter'?'3px solid #059669':'none',marginBottom:-2}},
             '⚙ My Printer'
           )
@@ -4918,6 +4922,7 @@
         tab==='label'?React.createElement(LabelAlignmentEditor,null):null,
         tab==='bol'?React.createElement(BolAlignmentEditor,null):null,
         tab==='nonhaz'?React.createElement(NonHazAlignmentEditor,null):null,
+        tab==='nonhaz22a'?React.createElement(Alignment22AEditor,{endpoint:'/api/alignment-nonhaz22a',title:'Non-Haz Continuation Page (22A) Alignment'}):null,
         tab==='myprinter'?React.createElement(MyPrinterOffset,null):null
       );
     }

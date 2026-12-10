@@ -3041,6 +3041,63 @@ app.post('/api/alignment-nonhaz/bake-defaults', function(req, res) {
   res.json({ ok: true, message: 'Current non-haz settings saved as new defaults' });
 });
 
+// Non-Haz continuation (22A) alignment endpoints - drive the raw map used by Print with Epson (nonhaz-direct)
+app.get('/api/alignment-nonhaz22a', function(req, res) {
+  res.json({
+    fields: getActiveNonhazRaw22aMap(),
+    map: getActiveNonhazRaw22aMap(),
+    defaults: getBaseNonhazRaw22aMap(),
+    colShift: (typeof data.colShiftNonhaz22a === 'number') ? data.colShiftNonhaz22a : ((typeof data.colShift22a === 'number') ? data.colShift22a : 0),
+    rowShift: (typeof data.rowShiftNonhaz22a === 'number') ? data.rowShiftNonhaz22a : ((typeof data.rowShift22a === 'number') ? data.rowShift22a : 0),
+    hasPrevious: !!data.previousAlignmentNonhazRaw22a,
+    hasSavedDefaults: !!data.savedDefaultsNonhazRaw22a
+  });
+});
+
+app.put('/api/alignment-nonhaz22a', function(req, res) {
+  data.previousAlignmentNonhazRaw22a = data.customAlignmentNonhazRaw22a ? JSON.parse(JSON.stringify(data.customAlignmentNonhazRaw22a)) : null;
+  data.previousColShiftNonhaz22a = (typeof data.colShiftNonhaz22a === 'number') ? data.colShiftNonhaz22a : 0;
+  data.previousRowShiftNonhaz22a = (typeof data.rowShiftNonhaz22a === 'number') ? data.rowShiftNonhaz22a : 0;
+  data.customAlignmentNonhazRaw22a = req.body.fields || req.body.map || null;
+  if (typeof req.body.colShift === 'number') data.colShiftNonhaz22a = req.body.colShift;
+  if (typeof req.body.rowShift === 'number') data.rowShiftNonhaz22a = req.body.rowShift;
+  saveData(data);
+  res.json({ ok: true, fields: getActiveNonhazRaw22aMap() });
+});
+
+app.post('/api/alignment-nonhaz22a/reset', function(req, res) {
+  data.previousAlignmentNonhazRaw22a = data.customAlignmentNonhazRaw22a ? JSON.parse(JSON.stringify(data.customAlignmentNonhazRaw22a)) : null;
+  data.previousColShiftNonhaz22a = (typeof data.colShiftNonhaz22a === 'number') ? data.colShiftNonhaz22a : 0;
+  data.previousRowShiftNonhaz22a = (typeof data.rowShiftNonhaz22a === 'number') ? data.rowShiftNonhaz22a : 0;
+  delete data.customAlignmentNonhazRaw22a;
+  data.colShiftNonhaz22a = 0;
+  data.rowShiftNonhaz22a = 0;
+  saveData(data);
+  res.json({ ok: true, fields: getActiveNonhazRaw22aMap() });
+});
+
+app.post('/api/alignment-nonhaz22a/undo', function(req, res) {
+  if (!data.previousAlignmentNonhazRaw22a) return res.json({ ok: false, message: 'No previous settings' });
+  var tempCsNh22 = (typeof data.colShiftNonhaz22a === 'number') ? data.colShiftNonhaz22a : 0;
+  var tempRsNh22 = (typeof data.rowShiftNonhaz22a === 'number') ? data.rowShiftNonhaz22a : 0;
+  data.customAlignmentNonhazRaw22a = JSON.parse(JSON.stringify(data.previousAlignmentNonhazRaw22a));
+  data.previousAlignmentNonhazRaw22a = null;
+  data.colShiftNonhaz22a = (typeof data.previousColShiftNonhaz22a === 'number') ? data.previousColShiftNonhaz22a : 0;
+  data.rowShiftNonhaz22a = (typeof data.previousRowShiftNonhaz22a === 'number') ? data.previousRowShiftNonhaz22a : 0;
+  data.previousColShiftNonhaz22a = tempCsNh22;
+  data.previousRowShiftNonhaz22a = tempRsNh22;
+  saveData(data);
+  res.json({ ok: true, fields: getActiveNonhazRaw22aMap(), map: getActiveNonhazRaw22aMap(), colShift: data.colShiftNonhaz22a, rowShift: data.rowShiftNonhaz22a });
+});
+
+app.post('/api/alignment-nonhaz22a/bake-defaults', function(req, res) {
+  data.savedDefaultsNonhazRaw22a = JSON.parse(JSON.stringify(getActiveNonhazRaw22aMap()));
+  data.previousAlignmentNonhazRaw22a = data.customAlignmentNonhazRaw22a ? JSON.parse(JSON.stringify(data.customAlignmentNonhazRaw22a)) : null;
+  delete data.customAlignmentNonhazRaw22a;
+  saveData(data);
+  res.json({ ok: true, message: 'Current non-haz continuation settings saved as new defaults' });
+});
+
 // Label CRUD endpoints
 app.get('/api/labels', function(req, res) {
   res.json(data.labels || []);
@@ -6140,9 +6197,9 @@ app.get('/api/print/nonhaz-direct/:id', function(req, res) {
   var nhMyPrinterRowIn = (parseFloat(req.query.rowOffset) || 0) / LPI;
   var colOffsetIn = BASE_LEFT_OFFSET + savedColShiftIn + nhMyPrinterColIn;
   var rowOffsetIn = BASE_TOP_OFFSET + savedRowShiftIn + nhMyPrinterRowIn;
-  // Non-haz continuation uses same 22A shifts (shared with haz for now)
-  var nhColShift22a = (typeof data.colShift22a === 'number') ? data.colShift22a : 0;
-  var nhRowShift22a = (typeof data.rowShift22a === 'number') ? data.rowShift22a : 0;
+  // Non-haz continuation shifts: dedicated Non-Haz 22A values, falling back to haz 22A if never set
+  var nhColShift22a = (typeof data.colShiftNonhaz22a === 'number') ? data.colShiftNonhaz22a : ((typeof data.colShift22a === 'number') ? data.colShift22a : 0);
+  var nhRowShift22a = (typeof data.rowShiftNonhaz22a === 'number') ? data.rowShiftNonhaz22a : ((typeof data.rowShift22a === 'number') ? data.rowShift22a : 0);
   var nhContColExtra = (parseFloat(req.query.colOffset22a) || 0) || (parseFloat(req.query.colOffset) || 0);
   var nhContRowExtra = (parseFloat(req.query.rowOffset22a) || 0) || (parseFloat(req.query.rowOffset) || 0);
   var contColOffsetIn = BASE_LEFT_OFFSET + (nhColShift22a / CPI) + (nhContColExtra / CPI);
