@@ -2953,7 +2953,7 @@ function getActiveNonhaz22aMap() {
 }
 
 function getBaseNonhazRaw22aMap() {
-  return data.savedDefaultsNonhazRaw22a || CONT_RAW_MAP;
+  return data.savedDefaultsNonhazRaw22a || RAW_22A_MAP;
 }
 
 function getActiveNonhazRaw22aMap() {
